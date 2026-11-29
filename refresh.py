@@ -10,6 +10,27 @@ SEASON=2026
 API='https://api-web.nhle.com/v1'
 BASE_DATE='2026-11-09'
 
+# Previously documented MoneyPuck goal omissions (November 25 validation).
+# Each exception requires an exact game, scoring team, observed and official
+# non-shootout goal count. The opponent must still reconcile exactly.
+KNOWN_GOAL_OMISSIONS={
+    2026020065: ('VGK', 2, 3),
+    2026020131: ('NSH', 4, 5),
+}
+
+def reconcile_goals(gid,h,a,observed_h,observed_a,official_h,official_a):
+    if (observed_h,observed_a)==(official_h,official_a):
+        return
+    known=KNOWN_GOAL_OMISSIONS.get(gid)
+    if known:
+        team,observed,official=known
+        home_match=(team==h and (observed_h,official_h)==(observed,official) and observed_a==official_a)
+        away_match=(team==a and (observed_a,official_a)==(observed,official) and observed_h==official_h)
+        if home_match or away_match:
+            print(f'WARNING: Previously documented shot-data omission: game {gid}, {team}, {observed} vs {official} goals. Retaining available shot inputs and official standings totals; no imputation.',flush=True)
+            return
+    raise ValueError(f'Goal reconciliation failed for {gid}: {observed_h}-{observed_a} vs {official_h}-{official_a}')
+
 def require(condition,message):
     if not condition: raise ValueError(message)
 
@@ -74,7 +95,7 @@ def shot_totals(raw,expected):
         if not empty: teams[defend]['xga']+=xg;teams[defend]['goalie_ga']+=goal
     for gid,(h,a,hg,ag) in expected.items():
         require(counts[gid,h]>0 and counts[gid,a]>0,f'Missing shot data for {gid}')
-        require((goals[gid,h],goals[gid,a])==(hg,ag),f'Goal reconciliation failed for {gid}: {goals[gid,h]}-{goals[gid,a]} vs {hg}-{ag}')
+        reconcile_goals(gid,h,a,goals[gid,h],goals[gid,a],hg,ag)
     require(len(teams)==32,'Incomplete goalie dataset');return teams
 
 def calculate(totals,shots,names):
