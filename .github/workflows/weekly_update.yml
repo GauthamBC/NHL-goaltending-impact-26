@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       cutoff:
-        description: 'YYYY-MM-DD cutoff (blank = latest Sunday Eastern time)'
+        description: 'YYYY-MM-DD cutoff (blank = yesterday Eastern time for manual runs)'
         required: false
         type: string
       publish:
@@ -42,9 +42,13 @@ jobs:
             echo 'Confirm approved MoneyPuck use and configure MP_SHOTS_URL and MP_PERMISSION first.'
             exit 1
           fi
+          # Never request games on the current Eastern calendar date.
+          TODAY_ET=$(python -c 'from datetime import datetime; from zoneinfo import ZoneInfo; print(datetime.now(ZoneInfo("America/New_York")).date())')
           if [ -z "$CUTOFF" ]; then
-            CUTOFF=$(python -c 'from datetime import datetime,timedelta; from zoneinfo import ZoneInfo; d=datetime.now(ZoneInfo("America/New_York")).date(); print(d-timedelta(days=(d.weekday()+1)%7))')
+            CUTOFF=$(python -c 'import sys; from datetime import date,timedelta; d=date.fromisoformat(sys.argv[1]); y=d-timedelta(days=1); print(y-timedelta(days=(y.weekday()+1)%7) if sys.argv[2]=="schedule" else y)' "$TODAY_ET" "$GITHUB_EVENT_NAME")
           fi
+          python -c 'import sys; from datetime import date; d=date.fromisoformat(sys.argv[1]); today=date.fromisoformat(sys.argv[2]); sys.exit("Cutoff must be before the current Eastern date: "+str(today)) if d>=today else None' "$CUTOFF" "$TODAY_ET"
+          echo "Selected cutoff: $CUTOFF (Eastern date now: $TODAY_ET; trigger: $GITHUB_EVENT_NAME)"
           python refresh.py --cutoff "$CUTOFF" --check-baseline
       - name: PR insights
         run: cat outreach_insights.md >> "$GITHUB_STEP_SUMMARY"
