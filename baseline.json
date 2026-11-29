@@ -1,0 +1,290 @@
+[
+  {
+    "rank": 1,
+    "code": "BOS",
+    "team": "Boston Bruins",
+    "games": 18,
+    "actual": 27,
+    "average": 22.242,
+    "impact": 4.758
+  },
+  {
+    "rank": 2,
+    "code": "MIN",
+    "team": "Minnesota Wild",
+    "games": 19,
+    "actual": 28,
+    "average": 24.064,
+    "impact": 3.936
+  },
+  {
+    "rank": 3,
+    "code": "NYI",
+    "team": "New York Islanders",
+    "games": 17,
+    "actual": 18,
+    "average": 14.679,
+    "impact": 3.321
+  },
+  {
+    "rank": 4,
+    "code": "DAL",
+    "team": "Dallas Stars",
+    "games": 17,
+    "actual": 22,
+    "average": 19.105,
+    "impact": 2.895
+  },
+  {
+    "rank": 5,
+    "code": "SJS",
+    "team": "San Jose Sharks",
+    "games": 20,
+    "actual": 17,
+    "average": 14.834,
+    "impact": 2.166
+  },
+  {
+    "rank": 6,
+    "code": "NSH",
+    "team": "Nashville Predators",
+    "games": 17,
+    "actual": 21,
+    "average": 19.112,
+    "impact": 1.888
+  },
+  {
+    "rank": 7,
+    "code": "CAR",
+    "team": "Carolina Hurricanes",
+    "games": 19,
+    "actual": 30,
+    "average": 28.239,
+    "impact": 1.761
+  },
+  {
+    "rank": 8,
+    "code": "MTL",
+    "team": "Montréal Canadiens",
+    "games": 17,
+    "actual": 25,
+    "average": 23.523,
+    "impact": 1.477
+  },
+  {
+    "rank": 9,
+    "code": "STL",
+    "team": "St. Louis Blues",
+    "games": 17,
+    "actual": 16,
+    "average": 15.035,
+    "impact": 0.965
+  },
+  {
+    "rank": 10,
+    "code": "CBJ",
+    "team": "Columbus Blue Jackets",
+    "games": 15,
+    "actual": 14,
+    "average": 13.036,
+    "impact": 0.964
+  },
+  {
+    "rank": 11,
+    "code": "VGK",
+    "team": "Vegas Golden Knights",
+    "games": 19,
+    "actual": 26,
+    "average": 25.121,
+    "impact": 0.879
+  },
+  {
+    "rank": 12,
+    "code": "OTT",
+    "team": "Ottawa Senators",
+    "games": 18,
+    "actual": 23,
+    "average": 22.188,
+    "impact": 0.812
+  },
+  {
+    "rank": 13,
+    "code": "PHI",
+    "team": "Philadelphia Flyers",
+    "games": 20,
+    "actual": 15,
+    "average": 14.463,
+    "impact": 0.537
+  },
+  {
+    "rank": 14,
+    "code": "TOR",
+    "team": "Toronto Maple Leafs",
+    "games": 19,
+    "actual": 18,
+    "average": 17.469,
+    "impact": 0.531
+  },
+  {
+    "rank": 15,
+    "code": "NYR",
+    "team": "New York Rangers",
+    "games": 19,
+    "actual": 21,
+    "average": 20.839,
+    "impact": 0.161
+  },
+  {
+    "rank": 16,
+    "code": "DET",
+    "team": "Detroit Red Wings",
+    "games": 18,
+    "actual": 17,
+    "average": 17.187,
+    "impact": -0.187
+  },
+  {
+    "rank": 17,
+    "code": "WSH",
+    "team": "Washington Capitals",
+    "games": 15,
+    "actual": 18,
+    "average": 18.215,
+    "impact": -0.215
+  },
+  {
+    "rank": 18,
+    "code": "BUF",
+    "team": "Buffalo Sabres",
+    "games": 17,
+    "actual": 19,
+    "average": 19.345,
+    "impact": -0.345
+  },
+  {
+    "rank": 19,
+    "code": "EDM",
+    "team": "Edmonton Oilers",
+    "games": 19,
+    "actual": 29,
+    "average": 29.353,
+    "impact": -0.353
+  },
+  {
+    "rank": 20,
+    "code": "FLA",
+    "team": "Florida Panthers",
+    "games": 18,
+    "actual": 20,
+    "average": 20.612,
+    "impact": -0.612
+  },
+  {
+    "rank": 21,
+    "code": "WPG",
+    "team": "Winnipeg Jets",
+    "games": 18,
+    "actual": 17,
+    "average": 17.739,
+    "impact": -0.739
+  },
+  {
+    "rank": 22,
+    "code": "TBL",
+    "team": "Tampa Bay Lightning",
+    "games": 17,
+    "actual": 24,
+    "average": 25.048,
+    "impact": -1.048
+  },
+  {
+    "rank": 23,
+    "code": "SEA",
+    "team": "Seattle Kraken",
+    "games": 16,
+    "actual": 19,
+    "average": 20.09,
+    "impact": -1.09
+  },
+  {
+    "rank": 24,
+    "code": "ANA",
+    "team": "Anaheim Ducks",
+    "games": 18,
+    "actual": 21,
+    "average": 22.158,
+    "impact": -1.158
+  },
+  {
+    "rank": 25,
+    "code": "CGY",
+    "team": "Calgary Flames",
+    "games": 18,
+    "actual": 17,
+    "average": 18.542,
+    "impact": -1.542
+  },
+  {
+    "rank": 26,
+    "code": "CHI",
+    "team": "Chicago Blackhawks",
+    "games": 18,
+    "actual": 9,
+    "average": 10.55,
+    "impact": -1.55
+  },
+  {
+    "rank": 27,
+    "code": "COL",
+    "team": "Colorado Avalanche",
+    "games": 18,
+    "actual": 22,
+    "average": 23.568,
+    "impact": -1.568
+  },
+  {
+    "rank": 28,
+    "code": "PIT",
+    "team": "Pittsburgh Penguins",
+    "games": 18,
+    "actual": 14,
+    "average": 15.569,
+    "impact": -1.569
+  },
+  {
+    "rank": 29,
+    "code": "LAK",
+    "team": "Los Angeles Kings",
+    "games": 15,
+    "actual": 12,
+    "average": 13.872,
+    "impact": -1.872
+  },
+  {
+    "rank": 30,
+    "code": "NJD",
+    "team": "New Jersey Devils",
+    "games": 18,
+    "actual": 26,
+    "average": 28.285,
+    "impact": -2.285
+  },
+  {
+    "rank": 31,
+    "code": "UTA",
+    "team": "Utah Mammoth",
+    "games": 18,
+    "actual": 21,
+    "average": 24.61,
+    "impact": -3.61
+  },
+  {
+    "rank": 32,
+    "code": "VAN",
+    "team": "Vancouver Canucks",
+    "games": 20,
+    "actual": 7,
+    "average": 10.805,
+    "impact": -3.805
+  }
+]

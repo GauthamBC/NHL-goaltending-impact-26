@@ -1,0 +1,200 @@
+"""Weekly NHL Goalie Lifeline Index, preserving the published Pythagorean model."""
+import argparse, csv, datetime as dt, io, json, math, os, re, urllib.request, zipfile
+from collections import defaultdict
+from pathlib import Path
+from zoneinfo import ZoneInfo
+from bs4 import BeautifulSoup
+
+ROOT=Path(__file__).resolve().parent
+SEASON=2026
+API='https://api-web.nhle.com/v1'
+BASE_DATE='2026-11-09'
+
+def require(condition,message):
+    if not condition: raise ValueError(message)
+
+def download(url):
+    with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'CSB Goalie Lifeline Index research refresh/1.0'}),timeout=90) as r:
+        return r.read()
+
+def code(x):
+    return {'LA':'LAK','NJ':'NJD','SJ':'SJS','TB':'TBL','MON':'MTL','VEG':'VGK','UTA':'UTA'}.get(str(x).strip().upper(),str(x).strip().upper())
+
+def localized(v): return v['default'] if isinstance(v,dict) else v
+
+def games_from_schedule(cutoff):
+    date=dt.date(SEASON,10,1); end=dt.date.fromisoformat(cutoff); games={}
+    while date<=end:
+        data=json.loads(download(f'{API}/schedule/{date.isoformat()}'))
+        require('gameWeek' in data,'Missing NHL gameWeek')
+        for day in data['gameWeek']:
+            if day['date']>cutoff: continue
+            for g in day['games']:
+                if g['gameType']!=2: continue
+                if g['gameState'] not in ('OFF','FINAL'):
+                    require(g.get('gameScheduleState') in ('PPD','CNCL'),'Unfinished regular-season game at cutoff: '+str(g['id']))
+                    continue
+                games[int(g['id'])]=g
+        date+=dt.timedelta(days=7)
+    require(games,'No completed games'); return list(games.values())
+
+def schedule_totals(games):
+    totals=defaultdict(lambda:dict(gp=0,points=0,gf=0,ga=0))
+    expected={}
+    for g in games:
+        gid=int(g['id']); require(gid not in expected,'Duplicate official game')
+        h,a=g['homeTeam'],g['awayTeam']; hc,ac=code(h['abbrev']),code(a['abbrev']); hs,away=int(h['score']),int(a['score'])
+        period=g.get('gameOutcome',{}).get('lastPeriodType') or g.get('periodDescriptor',{}).get('periodType')
+        require(period in ('REG','OT','SO') and hs!=away,'Missing final result type '+str(gid))
+        for c,for_,against in [(hc,hs,away),(ac,away,hs)]:
+            t=totals[c]; t['gp']+=1;t['points']+=2 if for_>against else int(period in ('OT','SO'));t['gf']+=for_;t['ga']+=against
+        # NHL final scores include one deciding shootout goal; shot data must exclude shootout attempts.
+        expected[gid]=(hc,ac,hs-int(period=='SO' and hs>away),away-int(period=='SO' and away>hs))
+    require(len(totals)==32,f'Expected 32 teams, got {len(totals)}'); return totals,expected
+
+def shot_totals(raw,expected):
+    if raw[:2]==b'PK':
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            files=[n for n in z.namelist() if n.lower().endswith('.csv') and not n.startswith('__MACOSX')];require(len(files)==1,'Expected one CSV inside ZIP');raw=z.read(files[0])
+    rows=csv.DictReader(io.StringIO(raw.decode('utf-8-sig')))
+    required={'game_id','homeTeamCode','awayTeamCode','isHomeTeam','shotOnEmptyNet','xGoal','goal','period'}
+    require(required.issubset(rows.fieldnames or []),'Missing shot columns: '+str(required-set(rows.fieldnames or [])))
+    teams=defaultdict(lambda:dict(xga=0.0,goalie_ga=0)); goals=defaultdict(int); counts=defaultdict(int); seen=set()
+    for r in rows:
+        gid=int(float(r['game_id']));gid=gid if gid>=1_000_000_000 else SEASON*1_000_000+gid
+        if gid not in expected: continue
+        if int(float(r['period']))>4: continue # regular season shootout
+        h,a=code(r['homeTeamCode']),code(r['awayTeamCode']);require((h,a)==expected[gid][:2],f'Team mismatch {gid}')
+        home=int(float(r['isHomeTeam'])); empty=int(float(r['shotOnEmptyNet']));goal=int(float(r['goal']));xg=float(r['xGoal']);require(home in (0,1) and empty in (0,1) and goal in (0,1) and math.isfinite(xg) and 0<=xg<=1,'Invalid shot values')
+        # Original source records contain unblocked attempts, including misses.
+        shoot=h if home else a; defend=a if home else h
+        if r.get('shotID'):
+            key=(gid,r['shotID']); require(key not in seen,f'Duplicate shot {key}');seen.add(key)
+        counts[gid,shoot]+=1;goals[gid,shoot]+=goal
+        if not empty: teams[defend]['xga']+=xg;teams[defend]['goalie_ga']+=goal
+    for gid,(h,a,hg,ag) in expected.items():
+        require(counts[gid,h]>0 and counts[gid,a]>0,f'Missing shot data for {gid}')
+        require((goals[gid,h],goals[gid,a])==(hg,ag),f'Goal reconciliation failed for {gid}: {goals[gid,h]}-{goals[gid,a]} vs {hg}-{ag}')
+    require(len(teams)==32,'Incomplete goalie dataset');return teams
+
+def calculate(totals,shots,names):
+    require(set(totals)==set(shots)==set(names),'Team sets disagree')
+    factor=sum(x['goalie_ga'] for x in shots.values())/sum(x['xga'] for x in shots.values());result=[]
+    for c,t in totals.items():
+        s=shots[c];gsaa=s['xga']*factor-s['goalie_ga'];gf=t['gf'];ga=t['ga'];gp=t['gp'];p=t['points']
+        require(gp>0 and gf>0 and ga+gsaa>=0,'Invalid model input for '+c)
+        share=lambda against:gf**2/(gf**2+against**2)
+        impact=2*gp*(share(ga)-share(ga+gsaa))
+        result.append(dict(team=names[c],code=c,games=gp,actual=p,average=round(p-impact,3),impact=round(impact,3),xga=s['xga'],goalie_ga=s['goalie_ga'],gf=gf,ga=ga,gsaa=gsaa,league_factor=factor,_raw=impact))
+    result.sort(key=lambda x:(-x['_raw'],x['team']))
+    for i,r in enumerate(result,1):r['rank']=i;del r['_raw']
+    require(abs(sum(r['gsaa'] for r in result))<1e-7,'League GSAA does not reconcile')
+    return result
+
+def validate_standings(totals,standings):
+    require(len(standings)==32,'Expected 32 NHL standings rows')
+    names={}
+    for s in standings:
+        c=code(localized(s['teamAbbrev'])); names[c]=localized(s['teamName']);t=totals[c]
+        for key,src in [('gp','gamesPlayed'),('points','points'),('gf','goalFor'),('ga','goalAgainst')]:
+            # NHL API versions may use singular or plural goal field names.
+            alt={'goalFor':'goalsFor','goalAgainst':'goalsAgainst'}.get(src,src)
+            value=s.get(src,s.get(alt));require(value is not None and int(value)==t[key],f'NHL standings/schedule mismatch: {c} {key}: {value} vs {t[key]}')
+    return names
+
+def fmt(v,signed=False):return (('+' if v>0 else '−' if v<0 else '')+f'{abs(v):.3f}') if signed else f'{v:.3f}'
+def week_label(cutoff):
+    day=dt.date.fromisoformat(cutoff)
+    # Sunday-ending regular refreshes are labelled with Monday's publication week.
+    monday=day+dt.timedelta(days=1) if day.weekday()==6 else day-dt.timedelta(days=day.weekday())
+    return f"W/c {monday.day} {monday:%b %Y}"
+
+def render(snapshots):
+    latest=max(snapshots); rows=snapshots[latest]['teams']; day=dt.date.fromisoformat(latest)
+    long=f"{day:%B} {day.day}, {day.year}"; short=f"{day:%b}. {day.day}, {day.year}"
+    h=(ROOT/'template.html').read_text().replace('November 25, 2026',long).replace('Nov. 25, 2026',short)
+    h=h.replace('const LATEST="2026-11-25";',f'const LATEST="{latest}";')
+    soup=BeautifulSoup(h,'html.parser')
+    soup.select_one('#csb-snapshot-data').string=json.dumps(snapshots,ensure_ascii=False).replace('<','\\u003c')
+    menu=soup.select_one('#csb-snapshot-menu'); menu.summary.string='Latest · '+week_label(latest)
+    panel=menu.select_one('.csb-snapshot-options');panel.clear()
+    for d in sorted(snapshots,reverse=True):
+        label=week_label(d); actual=dt.date.fromisoformat(d); a=soup.new_tag('a',href='#');a['data-snapshot']=d;a['data-week-label']=label
+        a.string=('Latest · ' if d==latest else '')+label
+        a['aria-label']=a.string+f'; games through {actual:%B} {actual.day}, {actual.year}'
+        if d==latest:a['aria-current']='page'
+        panel.append(a)
+    stats=[32,sum(r['impact']>0 for r in rows),sum(r['impact']<0 for r in rows),rows[0]['impact']-rows[-1]['impact']]
+    for i,(el,v) in enumerate(zip(soup.select('.csb-statband .csb-counter'),stats)):
+        el['data-n']=str(v);el.string=str(v) if i<3 else f'{v:.3f}'
+    b=rows[0]; vals={'#csb-ex-rank':f"#{b['rank']}",'#csb-ex-impact':f"{b['impact']:+.2f}",'#csb-ex-actual':str(b['actual']),'#csb-ex-average':f"{b['average']:.2f}",'#csb-ex-games':f"{b['games']} games played"}
+    vals['#csb-team-name']=b['team']
+    team_codes=json.loads(re.search(r'const TEAM_CODES=(\{.*?\});',h).group(1))
+    vals['#csb-team-code']=team_codes.get(b['team'],b['team'][:3].upper())
+    for sel,val in vals.items():soup.select_one(sel).string=val
+    # The existing JS initializes charts, tables, downloads and the explorer from DATA.
+    return str(soup)
+
+def validate_snapshot(snap):
+    rows=snap['teams'];require(len(rows)==32 and len({r['team'] for r in rows})==32,'Invalid team set')
+    require([r['rank'] for r in rows]==list(range(1,33)),'Invalid ranks')
+    require(all(math.isfinite(r['impact']) and abs(r['actual']-r['average']-r['impact'])<=.002 for r in rows),'Invalid point totals')
+    require(all(a['impact']>=b['impact'] for a,b in zip(rows,rows[1:])),'Unsorted impact')
+
+def publish(rows,cutoff,baseline=False):
+    site=ROOT/'site';archive=site/'archive';archive.mkdir(parents=True,exist_ok=True)
+    snaps={p.stem:json.loads(p.read_text()) for p in archive.glob('????-??-??.json')}
+    require(not snaps or cutoff>=max(snaps),'Refusing to overwrite latest with older data')
+    public=[{k:r[k] for k in ('rank','team','games','actual','average','impact')} for r in rows]
+    output={'cutoff':cutoff,'status':'archived_baseline' if baseline else 'validated','teams':public}
+    snaps[cutoff]=output
+    for snap in snaps.values():validate_snapshot(snap)
+    dates=sorted(snaps); previous=dates[-2] if len(dates)>1 else None
+    old={r['team']:r for r in snaps[previous]['teams']} if previous else {}
+    changes=[]
+    for r in public:
+        if r['team'] in old:
+            p=old[r['team']];changes.append({'team':r['team'],'previous_rank':p['rank'],'rank':r['rank'],'rank_change':p['rank']-r['rank'],'impact_change':round(r['impact']-p['impact'],3),'impact':r['impact']})
+    page=render(snaps)
+    (archive/f'{cutoff}.json').write_text(json.dumps(output,indent=2,ensure_ascii=False))
+    (site/'index.html').write_text(page,encoding='utf-8')
+    (ROOT/'index.html').write_text(page,encoding='utf-8')
+    (site/'data.json').write_text(json.dumps(output,indent=2,ensure_ascii=False))
+    (site/'snapshots.json').write_text(json.dumps({'latest':cutoff,'cutoffs':dates},indent=2))
+    with (site/'rankings.csv').open('w',newline='',encoding='utf-8-sig') as f:
+        w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)
+    if changes:
+        with (ROOT/'weekly_changes.csv').open('w',newline='',encoding='utf-8-sig') as f:
+            w=csv.DictWriter(f,fieldnames=list(changes[0]));w.writeheader();w.writerows(changes)
+    report=[f'# NHL Goalie Lifeline Index — through {cutoff}',f'Comparison cutoff: {previous or "none"}. Changes are differences in cumulative modeled estimates, not actual weekly standings points.','## Highest modeled impact']
+    report += [f"- {r['team']}: {r['impact']:+.3f} points" for r in public[:5]]
+    report += ['## Lowest modeled impact']+[f"- {r['team']}: {r['impact']:+.3f} points" for r in reversed(public[-5:])]
+    for label,subset in [('Largest increases',sorted(changes,key=lambda r:-r['impact_change'])[:5]),('Largest decreases',sorted(changes,key=lambda r:r['impact_change'])[:5])]:
+        report += ['## '+label]+[f"- {r['team']}: {r['impact_change']:+.3f} points; rank {r['previous_rank']} → {r['rank']}" for r in subset]
+    (ROOT/'outreach_insights.md').write_text('\n\n'.join(report)+'\n',encoding='utf-8')
+
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--cutoff',default=(dt.datetime.now(ZoneInfo('America/New_York')).date()-dt.timedelta(days=1)).isoformat());p.add_argument('--shots',help='Local approved MoneyPuck CSV/ZIP');p.add_argument('--shots-url',default=os.getenv('MP_SHOTS_URL'));p.add_argument('--baseline',action='store_true');p.add_argument('--check-baseline',action='store_true');args=p.parse_args()
+    old=json.loads((ROOT/'baseline.json').read_text())
+    if args.baseline:publish(old,BASE_DATE,True);return
+    require(args.shots or args.shots_url,'Supply an approved shot file or MP_SHOTS_URL')
+    require(os.getenv('MP_PERMISSION')=='yes' or args.shots,'Confirm permission for automated MoneyPuck use first (MP_PERMISSION=yes)')
+    require(dt.date.fromisoformat(args.cutoff)>=dt.date(SEASON,10,1),'Invalid season cutoff')
+    raw=Path(args.shots).read_bytes() if args.shots else download(args.shots_url)
+    def run(cutoff):
+        games=games_from_schedule(cutoff); totals,expected=schedule_totals(games);shots=shot_totals(raw,expected);standings=json.loads(download(f'{API}/standings/{cutoff}'))['standings'];names=validate_standings(totals,standings);return calculate(totals,shots,names)
+    if args.check_baseline:
+        check=run(BASE_DATE); by={r['code']:r for r in check}
+        for r in old:
+            q=by[r['code']]; require(q['games']==r['games'] and q['actual']==r['actual'] and abs(q['impact']-r['impact'])<=.01,f'Baseline mismatch for {r["team"]}: {q["impact"]} vs {r["impact"]}; review data/model before publishing')
+        print('Historical baseline reproduced within 0.01 points for every team.')
+    rows=run(args.cutoff)
+    if args.check_baseline:
+        reference=json.loads((ROOT/'reference_nov25.json').read_text())['teams']
+        historical=rows if args.cutoff=='2026-11-25' else run('2026-11-25')
+        by_name={r['team']:r for r in historical}
+        for r in reference:
+            q=by_name.get(r['team']); require(q is not None and q['games']==r['games'] and q['actual']==r['actual'] and abs(q['impact']-r['impact'])<=.01, 'Nov 25 baseline mismatch: '+r['team'])
+        print('November 25 reference reproduced within 0.01 points for every team.')
+    publish(rows,args.cutoff);print('Validated cutoff',args.cutoff,'leader',rows[0]['team'],rows[0]['impact']);print('Boston:',next(r for r in rows if r['code']=='BOS'))
+if __name__=='__main__':main()
