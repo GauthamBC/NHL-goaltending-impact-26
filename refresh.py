@@ -200,27 +200,30 @@ def reconciled_schedule(cutoff,standings,require_game_day=False):
     return totals,expected,names
 
 def fmt(v,signed=False):return (('+' if v>0 else '−' if v<0 else '')+f'{abs(v):.3f}') if signed else f'{v:.3f}'
-def week_label(cutoff):
+def cutoff_label(cutoff):
     day=dt.date.fromisoformat(cutoff)
-    # Sunday-ending regular refreshes are labelled with Monday's publication week.
-    monday=day+dt.timedelta(days=1) if day.weekday()==6 else day-dt.timedelta(days=day.weekday())
-    return f"W/c {monday.day} {monday:%b %Y}"
+    return f"Through {day:%b} {day.day}, {day.year}"
 
 def render(snapshots):
     latest=max(snapshots); rows=snapshots[latest]['teams']; day=dt.date.fromisoformat(latest)
     long=f"{day:%B} {day.day}, {day.year}"; short=f"{day:%b}. {day.day}, {day.year}"
     h=(ROOT/'template.html').read_text().replace('November 25, 2026',long).replace('Nov. 25, 2026',short)
     h=h.replace('const LATEST="2026-11-25";',f'const LATEST="{latest}";')
+    # Adjust only snapshot presentation, keeping the original template file intact.
+    h=h.replace('Latest recalculated snapshot · See methodology for source coverage.', 'Select a rankings snapshot')
+    h=h.replace('Latest validated snapshot · See methodology for source coverage.', 'Select a rankings snapshot')
+    h=h.replace('Weekly refresh delayed · Showing last validated snapshot.', 'Scheduled refresh delayed · Showing last validated snapshot.')
+    h=h.replace("(date===LATEST?'Latest · ':'Historical · ')", "(date===LATEST?'Latest · ':'')")
     soup=BeautifulSoup(h,'html.parser')
     soup.select_one('#csb-snapshot-data').string=json.dumps(snapshots,ensure_ascii=False).replace('<','\\u003c')
-    labels={d:week_label(d) for d in snapshots}
-    def display_label(d):
-        day=dt.date.fromisoformat(d)
-        return labels[d]+(f' · Through {day.day} {day:%b}' if list(labels.values()).count(labels[d])>1 else '')
-    menu=soup.select_one('#csb-snapshot-menu'); menu.summary.string='Latest · '+display_label(latest)
+    menu=soup.select_one('#csb-snapshot-menu'); menu.summary.string='Latest · '+cutoff_label(latest)
     panel=menu.select_one('.csb-snapshot-options');panel.clear()
+    note=soup.new_tag('p',id='csb-refresh-schedule')
+    note['style']='margin:8px 0 0;font-size:13px;color:inherit;opacity:.9'
+    note.string='Scheduled refreshes every Monday and Thursday.'
+    menu.insert_after(note)
     for d in sorted(snapshots,reverse=True):
-        label=display_label(d); actual=dt.date.fromisoformat(d); a=soup.new_tag('a',href='#');a['data-snapshot']=d;a['data-week-label']=label
+        label=cutoff_label(d); actual=dt.date.fromisoformat(d); a=soup.new_tag('a',href='#');a['data-snapshot']=d;a['data-week-label']=label
         a.string=('Latest · ' if d==latest else '')+label
         a['aria-label']=a.string+f'; games through {actual:%B} {actual.day}, {actual.year}'
         if d==latest:a['aria-current']='page'
@@ -331,7 +334,14 @@ def main():
         cutoff=args.cutoff; rows=historical if args.check_baseline and cutoff=='2026-11-25' else run(cutoff)
     if automatic and existing and cutoff==existing[-1]:
         print('No newer complete date available; retaining existing cutoff '+cutoff,flush=True)
-        # Existing artifacts are already validated; do not rewrite historical data.
+        # Regenerate the presentation from the existing archive, even when the
+        # cutoff is unchanged (e.g. after a dropdown design or schedule update).
+        # Do not overwrite historical data or comparison outputs.
+        snapshots={d:json.loads((archive/f'{d}.json').read_text()) for d in existing}
+        for snap in snapshots.values():validate_snapshot(snap)
+        page=render(snapshots)
+        (ROOT/'site'/'index.html').write_text(page,encoding='utf-8')
+        (ROOT/'index.html').write_text(page,encoding='utf-8')
         if os.getenv('GITHUB_STEP_SUMMARY'):
             with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write(f'No newer complete date available. Retaining {cutoff}.\n\n')
         return
