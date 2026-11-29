@@ -1,51 +1,51 @@
-# NHL Goalie Lifeline Index — through 2026-11-25
+# NHL Goalie Lifeline Index — through 2026-11-28
 
-Comparison cutoff: 2026-11-09. Changes are differences in cumulative modeled estimates, not actual weekly standings points.
+Comparison cutoff: 2026-11-25. Changes are differences in cumulative modeled estimates, not actual weekly standings points.
 
 ## Highest modeled impact
 
-- Dallas Stars: +5.148 points
+- New York Islanders: +5.927 points
 
-- Minnesota Wild: +4.808 points
+- Minnesota Wild: +4.815 points
 
-- New York Islanders: +4.608 points
+- Dallas Stars: +4.314 points
 
-- Boston Bruins: +2.968 points
+- Carolina Hurricanes: +3.129 points
 
-- Carolina Hurricanes: +2.830 points
+- Nashville Predators: +3.112 points
 
 ## Lowest modeled impact
 
-- Utah Mammoth: -3.944 points
+- Utah Mammoth: -5.377 points
 
-- Washington Capitals: -3.668 points
+- Vancouver Canucks: -3.582 points
 
-- Vancouver Canucks: -3.372 points
+- Washington Capitals: -3.552 points
 
-- New Jersey Devils: -3.274 points
+- Anaheim Ducks: -3.540 points
 
-- Anaheim Ducks: -2.476 points
+- New Jersey Devils: -3.154 points
 
 ## Largest increases
 
-- Dallas Stars: +2.253 points; rank 4 → 1
+- New York Islanders: +1.319 points; rank 3 → 1
 
-- Colorado Avalanche: +1.772 points; rank 27 → 17
+- Detroit Red Wings: +0.954 points; rank 10 → 7
 
-- New York Islanders: +1.287 points; rank 3 → 3
+- Toronto Maple Leafs: +0.892 points; rank 23 → 21
 
-- Winnipeg Jets: +1.282 points; rank 21 → 13
+- Calgary Flames: +0.749 points; rank 22 → 17
 
-- Detroit Red Wings: +1.260 points; rank 16 → 10
+- Florida Panthers: +0.651 points; rank 14 → 11
 
 ## Largest decreases
 
-- Washington Capitals: -3.453 points; rank 17 → 31
+- Utah Mammoth: -1.433 points; rank 32 → 32
 
-- Philadelphia Flyers: -2.353 points; rank 13 → 26
+- Anaheim Ducks: -1.064 points; rank 28 → 29
 
-- Boston Bruins: -1.790 points; rank 1 → 4
+- Buffalo Sabres: -0.995 points; rank 20 → 24
 
-- Toronto Maple Leafs: -1.736 points; rank 14 → 23
+- Montréal Canadiens: -0.870 points; rank 7 → 9
 
-- Anaheim Ducks: -1.318 points; rank 24 → 28
+- Tampa Bay Lightning: -0.865 points; rank 19 → 23

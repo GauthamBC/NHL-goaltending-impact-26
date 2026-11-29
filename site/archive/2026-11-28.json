@@ -1,0 +1,262 @@
+{
+  "cutoff": "2026-11-28",
+  "status": "validated",
+  "teams": [
+    {
+      "rank": 1,
+      "team": "New York Islanders",
+      "games": 26,
+      "actual": 31,
+      "average": 25.073,
+      "impact": 5.927
+    },
+    {
+      "rank": 2,
+      "team": "Minnesota Wild",
+      "games": 28,
+      "actual": 42,
+      "average": 37.185,
+      "impact": 4.815
+    },
+    {
+      "rank": 3,
+      "team": "Dallas Stars",
+      "games": 26,
+      "actual": 34,
+      "average": 29.686,
+      "impact": 4.314
+    },
+    {
+      "rank": 4,
+      "team": "Carolina Hurricanes",
+      "games": 26,
+      "actual": 43,
+      "average": 39.871,
+      "impact": 3.129
+    },
+    {
+      "rank": 5,
+      "team": "Nashville Predators",
+      "games": 26,
+      "actual": 34,
+      "average": 30.888,
+      "impact": 3.112
+    },
+    {
+      "rank": 6,
+      "team": "Boston Bruins",
+      "games": 25,
+      "actual": 31,
+      "average": 28.282,
+      "impact": 2.718
+    },
+    {
+      "rank": 7,
+      "team": "Detroit Red Wings",
+      "games": 26,
+      "actual": 23,
+      "average": 20.973,
+      "impact": 2.027
+    },
+    {
+      "rank": 8,
+      "team": "St. Louis Blues",
+      "games": 27,
+      "actual": 31,
+      "average": 29.591,
+      "impact": 1.409
+    },
+    {
+      "rank": 9,
+      "team": "Montréal Canadiens",
+      "games": 27,
+      "actual": 32,
+      "average": 30.648,
+      "impact": 1.352
+    },
+    {
+      "rank": 10,
+      "team": "New York Rangers",
+      "games": 26,
+      "actual": 29,
+      "average": 27.683,
+      "impact": 1.317
+    },
+    {
+      "rank": 11,
+      "team": "Florida Panthers",
+      "games": 27,
+      "actual": 33,
+      "average": 31.872,
+      "impact": 1.128
+    },
+    {
+      "rank": 12,
+      "team": "San Jose Sharks",
+      "games": 29,
+      "actual": 26,
+      "average": 24.971,
+      "impact": 1.029
+    },
+    {
+      "rank": 13,
+      "team": "Winnipeg Jets",
+      "games": 28,
+      "actual": 32,
+      "average": 31.004,
+      "impact": 0.996
+    },
+    {
+      "rank": 14,
+      "team": "Ottawa Senators",
+      "games": 28,
+      "actual": 37,
+      "average": 36.062,
+      "impact": 0.938
+    },
+    {
+      "rank": 15,
+      "team": "Columbus Blue Jackets",
+      "games": 24,
+      "actual": 19,
+      "average": 18.399,
+      "impact": 0.601
+    },
+    {
+      "rank": 16,
+      "team": "Edmonton Oilers",
+      "games": 29,
+      "actual": 40,
+      "average": 39.981,
+      "impact": 0.019
+    },
+    {
+      "rank": 17,
+      "team": "Calgary Flames",
+      "games": 28,
+      "actual": 24,
+      "average": 24.181,
+      "impact": -0.181
+    },
+    {
+      "rank": 18,
+      "team": "Colorado Avalanche",
+      "games": 26,
+      "actual": 35,
+      "average": 35.19,
+      "impact": -0.19
+    },
+    {
+      "rank": 19,
+      "team": "Vegas Golden Knights",
+      "games": 28,
+      "actual": 37,
+      "average": 37.211,
+      "impact": -0.211
+    },
+    {
+      "rank": 20,
+      "team": "Seattle Kraken",
+      "games": 24,
+      "actual": 26,
+      "average": 26.28,
+      "impact": -0.28
+    },
+    {
+      "rank": 21,
+      "team": "Toronto Maple Leafs",
+      "games": 28,
+      "actual": 24,
+      "average": 24.313,
+      "impact": -0.313
+    },
+    {
+      "rank": 22,
+      "team": "Chicago Blackhawks",
+      "games": 26,
+      "actual": 22,
+      "average": 22.943,
+      "impact": -0.943
+    },
+    {
+      "rank": 23,
+      "team": "Tampa Bay Lightning",
+      "games": 26,
+      "actual": 34,
+      "average": 35.411,
+      "impact": -1.411
+    },
+    {
+      "rank": 24,
+      "team": "Buffalo Sabres",
+      "games": 26,
+      "actual": 26,
+      "average": 27.686,
+      "impact": -1.686
+    },
+    {
+      "rank": 25,
+      "team": "Philadelphia Flyers",
+      "games": 29,
+      "actual": 26,
+      "average": 27.842,
+      "impact": -1.842
+    },
+    {
+      "rank": 26,
+      "team": "Pittsburgh Penguins",
+      "games": 26,
+      "actual": 20,
+      "average": 22.112,
+      "impact": -2.112
+    },
+    {
+      "rank": 27,
+      "team": "Los Angeles Kings",
+      "games": 24,
+      "actual": 22,
+      "average": 24.224,
+      "impact": -2.224
+    },
+    {
+      "rank": 28,
+      "team": "New Jersey Devils",
+      "games": 27,
+      "actual": 38,
+      "average": 41.154,
+      "impact": -3.154
+    },
+    {
+      "rank": 29,
+      "team": "Anaheim Ducks",
+      "games": 28,
+      "actual": 25,
+      "average": 28.54,
+      "impact": -3.54
+    },
+    {
+      "rank": 30,
+      "team": "Washington Capitals",
+      "games": 24,
+      "actual": 24,
+      "average": 27.552,
+      "impact": -3.552
+    },
+    {
+      "rank": 31,
+      "team": "Vancouver Canucks",
+      "games": 28,
+      "actual": 13,
+      "average": 16.582,
+      "impact": -3.582
+    },
+    {
+      "rank": 32,
+      "team": "Utah Mammoth",
+      "games": 28,
+      "actual": 31,
+      "average": 36.377,
+      "impact": -5.377
+    }
+  ]
+}
