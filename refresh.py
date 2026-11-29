@@ -1,6 +1,7 @@
 """Weekly NHL Goalie Lifeline Index, preserving the published Pythagorean model."""
 import argparse, csv, datetime as dt, io, json, math, os, re, urllib.request, zipfile
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
@@ -71,7 +72,7 @@ def schedule_totals(games):
             t=totals[c]; t['gp']+=1;t['points']+=2 if for_>against else int(period in ('OT','SO'));t['gf']+=for_;t['ga']+=against
         # NHL final scores include one deciding shootout goal; shot data must exclude shootout attempts.
         expected[gid]=(hc,ac,hs-int(period=='SO' and hs>away),away-int(period=='SO' and away>hs))
-    require(len(totals)==32,f'Expected 32 teams, got {len(totals)}'); return totals,expected
+    return totals,expected
 
 def shot_totals(raw,expected):
     if raw[:2]==b'PK':
@@ -112,16 +113,79 @@ def calculate(totals,shots,names):
     require(abs(sum(r['gsaa'] for r in result))<1e-7,'League GSAA does not reconcile')
     return result
 
-def validate_standings(totals,standings):
+def standings_values(standings):
     require(len(standings)==32,'Expected 32 NHL standings rows')
-    names={}
-    for s in standings:
-        c=code(localized(s['teamAbbrev'])); names[c]=localized(s['teamName']);t=totals[c]
+    values={}; names={}
+    for row in standings:
+        c=code(localized(row['teamAbbrev']))
+        require(c not in values,'Duplicate standings team: '+c)
+        names[c]=localized(row['teamName']); vals={}
         for key,src in [('gp','gamesPlayed'),('points','points'),('gf','goalFor'),('ga','goalAgainst')]:
-            # NHL API versions may use singular or plural goal field names.
             alt={'goalFor':'goalsFor','goalAgainst':'goalsAgainst'}.get(src,src)
-            value=s.get(src,s.get(alt));require(value is not None and int(value)==t[key],f'NHL standings/schedule mismatch: {c} {key}: {value} vs {t[key]}')
-    return names
+            value=row.get(src,row.get(alt)); require(value is not None,f'Missing standings field: {c} {src}')
+            vals[key]=int(value)
+        values[c]=vals
+    return values,names
+
+def standings_mismatches(totals,standings):
+    official,_=standings_values(standings)
+    problems=[]
+    for c in sorted(set(official)|set(totals)):
+        for key in ('gp','points','gf','ga'):
+            a=official.get(c,{}).get(key); b=totals.get(c,{}).get(key)
+            if a!=b: problems.append(f'{c} {key}: standings={a}, schedule={b}')
+    return problems
+
+def validate_standings(totals,standings):
+    problems=standings_mismatches(totals,standings)
+    require(not problems,'NHL standings/schedule mismatch: '+'; '.join(problems))
+    return standings_values(standings)[1]
+
+@lru_cache(maxsize=32)
+def club_season_games(team):
+    season=f'{SEASON}{SEASON+1}'
+    payload=json.loads(download(f'{API}/club-schedule-season/{team}/{season}'))
+    require(isinstance(payload.get('games'),list),f'Missing club schedule for {team}')
+    return payload['games']
+
+def game_signature(g):
+    h,a=g['homeTeam'],g['awayTeam']
+    period=g.get('gameOutcome',{}).get('lastPeriodType') or g.get('periodDescriptor',{}).get('periodType')
+    return (code(h['abbrev']),code(a['abbrev']),int(h['score']),int(a['score']),period)
+
+def recover_schedule(games,cutoff,standings):
+    official,_=standings_values(standings)
+    merged={int(g['id']):g for g in games}; club_seen=set(); added=[]
+    for c in sorted(official):
+        for g in club_season_games(c):
+            if g['gameType']!=2: continue
+            day=g.get('gameDate'); require(isinstance(day,str),f'Missing club schedule date for {g["id"]}')
+            if day>cutoff: continue
+            if g['gameState'] not in ('OFF','FINAL'):
+                require(g.get('gameScheduleState') in ('PPD','CNCL'),f'Unfinished club schedule game at cutoff: {g["id"]}')
+                continue
+            gid=int(g['id']); sig=game_signature(g)
+            require(c in sig[:2],f'Unexpected team in club schedule {c}: {gid}')
+            club_seen.add(gid)
+            if gid in merged:
+                require(game_signature(merged[gid])==sig,f'Official schedule sources disagree for game {gid}')
+            else:
+                merged[gid]=g;added.append(gid)
+    require(club_seen,'No completed club schedule games')
+    print(f'Schedule recovery through {cutoff}: added {len(added)} official games: {sorted(added)}',flush=True)
+    return list(merged.values())
+
+def reconciled_schedule(cutoff,standings):
+    games=games_from_schedule(cutoff)
+    totals,expected=schedule_totals(games)
+    problems=standings_mismatches(totals,standings)
+    if problems:
+        print('League schedule mismatch; checking official club season schedules: '+'; '.join(problems),flush=True)
+        games=recover_schedule(games,cutoff,standings)
+        totals,expected=schedule_totals(games)
+    names=validate_standings(totals,standings)
+    print(f'Official schedule reconciled through {cutoff}: {len(expected)} games, all 32 teams.',flush=True)
+    return totals,expected,names
 
 def fmt(v,signed=False):return (('+' if v>0 else '−' if v<0 else '')+f'{abs(v):.3f}') if signed else f'{v:.3f}'
 def week_label(cutoff):
@@ -203,7 +267,7 @@ def main():
     require(dt.date.fromisoformat(args.cutoff)>=dt.date(SEASON,10,1),'Invalid season cutoff')
     raw=Path(args.shots).read_bytes() if args.shots else download(args.shots_url)
     def run(cutoff):
-        games=games_from_schedule(cutoff); totals,expected=schedule_totals(games);shots=shot_totals(raw,expected);standings=json.loads(download(f'{API}/standings/{cutoff}'))['standings'];names=validate_standings(totals,standings);return calculate(totals,shots,names)
+        standings=json.loads(download(f'{API}/standings/{cutoff}'))['standings']; totals,expected,names=reconciled_schedule(cutoff,standings); shots=shot_totals(raw,expected); return calculate(totals,shots,names)
     if args.check_baseline:
         check=run(BASE_DATE); by={r['code']:r for r in check}
         for r in old:
