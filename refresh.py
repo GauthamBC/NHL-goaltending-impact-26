@@ -1,5 +1,5 @@
 """Weekly NHL Goalie Lifeline Index, preserving the published Pythagorean model."""
-import argparse, csv, datetime as dt, io, json, math, os, re, urllib.request, zipfile
+import argparse, csv, datetime as dt, io, json, math, os, re, urllib.request, urllib.error, zipfile
 from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
@@ -32,6 +32,12 @@ def reconcile_goals(gid,h,a,observed_h,observed_a,official_h,official_a):
             return
     raise ValueError(f'Goal reconciliation failed for {gid}: {observed_h}-{observed_a} vs {official_h}-{official_a}')
 
+class DataNotReady(ValueError):
+    """A game day is not yet complete in the source feeds."""
+
+def require_ready(condition,message):
+    if not condition: raise DataNotReady(message)
+
 def require(condition,message):
     if not condition: raise ValueError(message)
 
@@ -54,9 +60,9 @@ def games_from_schedule(cutoff):
             for g in day['games']:
                 if g['gameType']!=2: continue
                 if g['gameState'] not in ('OFF','FINAL'):
-                    require(g.get('gameScheduleState') in ('PPD','CNCL'),'Unfinished regular-season game at cutoff: '+str(g['id']))
+                    require_ready(g.get('gameScheduleState') in ('PPD','CNCL'),'Unfinished regular-season game at cutoff: '+str(g['id']))
                     continue
-                games[int(g['id'])]=g
+                games[int(g['id'])]=dict(g,gameDate=day['date'])
         date+=dt.timedelta(days=7)
     require(games,'No completed games'); return list(games.values())
 
@@ -95,7 +101,7 @@ def shot_totals(raw,expected):
         counts[gid,shoot]+=1;goals[gid,shoot]+=goal
         if not empty: teams[defend]['xga']+=xg;teams[defend]['goalie_ga']+=goal
     for gid,(h,a,hg,ag) in expected.items():
-        require(counts[gid,h]>0 and counts[gid,a]>0,f'Missing shot data for {gid}')
+        require_ready(counts[gid,h]>0 and counts[gid,a]>0,f'Missing shot data for {gid}')
         reconcile_goals(gid,h,a,goals[gid,h],goals[gid,a],hg,ag)
     require(len(teams)==32,'Incomplete goalie dataset');return teams
 
@@ -162,7 +168,7 @@ def recover_schedule(games,cutoff,standings):
             day=g.get('gameDate'); require(isinstance(day,str),f'Missing club schedule date for {g["id"]}')
             if day>cutoff: continue
             if g['gameState'] not in ('OFF','FINAL'):
-                require(g.get('gameScheduleState') in ('PPD','CNCL'),f'Unfinished club schedule game at cutoff: {g["id"]}')
+                require_ready(g.get('gameScheduleState') in ('PPD','CNCL'),f'Unfinished club schedule game at cutoff: {g["id"]}')
                 continue
             gid=int(g['id']); sig=game_signature(g)
             require(c in sig[:2],f'Unexpected team in club schedule {c}: {gid}')
@@ -175,7 +181,7 @@ def recover_schedule(games,cutoff,standings):
     print(f'Schedule recovery through {cutoff}: added {len(added)} official games: {sorted(added)}',flush=True)
     return list(merged.values())
 
-def reconciled_schedule(cutoff,standings):
+def reconciled_schedule(cutoff,standings,require_game_day=False):
     games=games_from_schedule(cutoff)
     totals,expected=schedule_totals(games)
     problems=standings_mismatches(totals,standings)
@@ -183,7 +189,13 @@ def reconciled_schedule(cutoff,standings):
         print('League schedule mismatch; checking official club season schedules: '+'; '.join(problems),flush=True)
         games=recover_schedule(games,cutoff,standings)
         totals,expected=schedule_totals(games)
+    # A fully completed schedule can precede the official standings refresh.
+    official,_=standings_values(standings)
+    if set(official)==set(totals) and any(official[c]['gp']<totals[c]['gp'] for c in official) and all(official[c][k]<=totals[c][k] for c in official for k in ('gp','points','gf','ga')) and all(official[c]['gp']!=totals[c]['gp'] or official[c]==totals[c] for c in official):
+        raise DataNotReady('Official standings have not caught up with completed schedule games')
     names=validate_standings(totals,standings)
+    if require_game_day and not any(g.get('gameDate')==cutoff for g in games):
+        raise DataNotReady('No completed regular-season games on '+cutoff)
     print(f'Official schedule reconciled through {cutoff}: {len(expected)} games, all 32 teams.',flush=True)
     return totals,expected,names
 
@@ -201,10 +213,14 @@ def render(snapshots):
     h=h.replace('const LATEST="2026-11-25";',f'const LATEST="{latest}";')
     soup=BeautifulSoup(h,'html.parser')
     soup.select_one('#csb-snapshot-data').string=json.dumps(snapshots,ensure_ascii=False).replace('<','\\u003c')
-    menu=soup.select_one('#csb-snapshot-menu'); menu.summary.string='Latest · '+week_label(latest)
+    labels={d:week_label(d) for d in snapshots}
+    def display_label(d):
+        day=dt.date.fromisoformat(d)
+        return labels[d]+(f' · Through {day.day} {day:%b}' if list(labels.values()).count(labels[d])>1 else '')
+    menu=soup.select_one('#csb-snapshot-menu'); menu.summary.string='Latest · '+display_label(latest)
     panel=menu.select_one('.csb-snapshot-options');panel.clear()
     for d in sorted(snapshots,reverse=True):
-        label=week_label(d); actual=dt.date.fromisoformat(d); a=soup.new_tag('a',href='#');a['data-snapshot']=d;a['data-week-label']=label
+        label=display_label(d); actual=dt.date.fromisoformat(d); a=soup.new_tag('a',href='#');a['data-snapshot']=d;a['data-week-label']=label
         a.string=('Latest · ' if d==latest else '')+label
         a['aria-label']=a.string+f'; games through {actual:%B} {actual.day}, {actual.year}'
         if d==latest:a['aria-current']='page'
@@ -258,28 +274,66 @@ def publish(rows,cutoff,baseline=False):
         report += ['## '+label]+[f"- {r['team']}: {r['impact_change']:+.3f} points; rank {r['previous_rank']} → {r['rank']}" for r in subset]
     (ROOT/'outreach_insights.md').write_text('\n\n'.join(report)+'\n',encoding='utf-8')
 
+def select_latest(run, today, floor, max_lookback=7):
+    """Try today, then prior days for readiness errors only. Never regress the archive."""
+    for offset in range(max_lookback+1):
+        candidate=today-dt.timedelta(days=offset)
+        if candidate<floor: break
+        cutoff=candidate.isoformat()
+        print('Checking available data through',cutoff,flush=True)
+        try:
+            rows=run(cutoff)
+        except DataNotReady as exc:
+            print(f'Data not ready through {cutoff}: {exc}',flush=True)
+            if candidate==floor: raise
+            continue
+        return cutoff,rows
+    raise DataNotReady('No validated cutoff within the last seven days without regressing the published snapshot')
+
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--cutoff',default=(dt.datetime.now(ZoneInfo('America/New_York')).date()-dt.timedelta(days=1)).isoformat());p.add_argument('--shots',help='Local approved MoneyPuck CSV/ZIP');p.add_argument('--shots-url',default=os.getenv('MP_SHOTS_URL'));p.add_argument('--baseline',action='store_true');p.add_argument('--check-baseline',action='store_true');args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--cutoff',default='auto',help='YYYY-MM-DD or auto (latest fully validated date)');p.add_argument('--shots',help='Local approved MoneyPuck CSV/ZIP');p.add_argument('--shots-url',default=os.getenv('MP_SHOTS_URL'));p.add_argument('--baseline',action='store_true');p.add_argument('--check-baseline',action='store_true');args=p.parse_args()
     old=json.loads((ROOT/'baseline.json').read_text())
     if args.baseline:publish(old,BASE_DATE,True);return
     require(args.shots or args.shots_url,'Supply an approved shot file or MP_SHOTS_URL')
     require(os.getenv('MP_PERMISSION')=='yes' or args.shots,'Confirm permission for automated MoneyPuck use first (MP_PERMISSION=yes)')
-    require(dt.date.fromisoformat(args.cutoff)>=dt.date(SEASON,10,1),'Invalid season cutoff')
+    today=dt.datetime.now(ZoneInfo('America/New_York')).date()
+    archive=ROOT/'site'/'archive'
+    existing=sorted(p.stem for p in archive.glob('????-??-??.json'))
+    floor=dt.date.fromisoformat(existing[-1]) if existing else dt.date.fromisoformat(BASE_DATE)
+    automatic=args.cutoff in ('auto','')
+    if not automatic:
+        requested=dt.date.fromisoformat(args.cutoff)
+        require(floor<=requested<=today,'Cutoff must not predate the latest archive or exceed today Eastern time')
     raw=Path(args.shots).read_bytes() if args.shots else download(args.shots_url)
-    def run(cutoff):
-        standings=json.loads(download(f'{API}/standings/{cutoff}'))['standings']; totals,expected,names=reconciled_schedule(cutoff,standings); shots=shot_totals(raw,expected); return calculate(totals,shots,names)
+    def run(cutoff,require_game_day=False):
+        try:
+            standings=json.loads(download(f'{API}/standings/{cutoff}'))['standings']
+        except urllib.error.HTTPError as exc:
+            if require_game_day and cutoff==today.isoformat() and exc.code==404:
+                raise DataNotReady('Current-day standings not yet available') from exc
+            raise
+        totals,expected,names=reconciled_schedule(cutoff,standings,require_game_day); shots=shot_totals(raw,expected); return calculate(totals,shots,names)
     if args.check_baseline:
         check=run(BASE_DATE); by={r['code']:r for r in check}
         for r in old:
             q=by[r['code']]; require(q['games']==r['games'] and q['actual']==r['actual'] and abs(q['impact']-r['impact'])<=.01,f'Baseline mismatch for {r["team"]}: {q["impact"]} vs {r["impact"]}; review data/model before publishing')
         print('Historical baseline reproduced within 0.01 points for every team.')
-    rows=run(args.cutoff)
     if args.check_baseline:
         reference=json.loads((ROOT/'reference_nov25.json').read_text())['teams']
-        historical=rows if args.cutoff=='2026-11-25' else run('2026-11-25')
+        historical=run('2026-11-25')
         by_name={r['team']:r for r in historical}
         for r in reference:
             q=by_name.get(r['team']); require(q is not None and q['games']==r['games'] and q['actual']==r['actual'] and abs(q['impact']-r['impact'])<=.01, 'Nov 25 baseline mismatch: '+r['team'])
         print('November 25 reference reproduced within 0.01 points for every team.')
-    publish(rows,args.cutoff);print('Validated cutoff',args.cutoff,'leader',rows[0]['team'],rows[0]['impact']);print('Boston:',next(r for r in rows if r['code']=='BOS'))
+    if automatic:
+        cutoff,rows=select_latest(lambda day: run(day,require_game_day=(day!=floor.isoformat())),today,floor)
+    else:
+        cutoff=args.cutoff; rows=historical if args.check_baseline and cutoff=='2026-11-25' else run(cutoff)
+    if automatic and existing and cutoff==existing[-1]:
+        print('No newer complete date available; retaining existing cutoff '+cutoff,flush=True)
+        # Existing artifacts are already validated; do not rewrite historical data.
+        if os.getenv('GITHUB_STEP_SUMMARY'):
+            with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write(f'No newer complete date available. Retaining {cutoff}.\n\n')
+        return
+    publish(rows,cutoff);print('Validated cutoff',cutoff,'leader',rows[0]['team'],rows[0]['impact']);print('Boston:',next(r for r in rows if r['code']=='BOS'))
 if __name__=='__main__':main()
