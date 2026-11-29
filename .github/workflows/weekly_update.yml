@@ -1,0 +1,83 @@
+name: Weekly goalie refresh and publish
+on:
+  workflow_dispatch:
+    inputs:
+      cutoff:
+        description: 'YYYY-MM-DD cutoff (blank = latest Sunday Eastern time)'
+        required: false
+        type: string
+      publish:
+        description: 'Publish to the live page (leave unchecked for a test)'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 11 * * 1'
+      timezone: 'Europe/London'
+permissions:
+  contents: read
+concurrency:
+  group: goalie-publish
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.event_name == 'workflow_dispatch' || vars.AUTO_REFRESH == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Validate and recalculate
+        env:
+          MP_SHOTS_URL: ${{ secrets.MP_SHOTS_URL }}
+          MP_PERMISSION: ${{ vars.MP_PERMISSION }}
+          CUTOFF: ${{ inputs.cutoff }}
+        run: |
+          if [ "$MP_PERMISSION" != yes ] || [ -z "$MP_SHOTS_URL" ]; then
+            echo 'Confirm approved MoneyPuck use and configure MP_SHOTS_URL and MP_PERMISSION first.'
+            exit 1
+          fi
+          if [ -z "$CUTOFF" ]; then
+            CUTOFF=$(python -c 'from datetime import datetime,timedelta; from zoneinfo import ZoneInfo; d=datetime.now(ZoneInfo("America/New_York")).date(); print(d-timedelta(days=(d.weekday()+1)%7))')
+          fi
+          python refresh.py --cutoff "$CUTOFF" --check-baseline
+      - name: PR insights
+        run: cat outreach_insights.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goalie-refresh-preview
+          path: |
+            site/
+            weekly_changes.csv
+            outreach_insights.md
+      - name: Save validated snapshot
+        if: github.event_name == 'schedule' || inputs.publish == true
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html site weekly_changes.csv outreach_insights.md
+          git diff --cached --quiet || (git commit -m 'Refresh goalie lifeline index' && git push)
+      - uses: actions/configure-pages@v5
+        if: github.event_name == 'schedule' || inputs.publish == true
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'schedule' || inputs.publish == true
+        with:
+          path: site
+  deploy:
+    if: github.event_name == 'schedule' || inputs.publish == true
+    needs: refresh
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
