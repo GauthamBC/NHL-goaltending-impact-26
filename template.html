@@ -513,6 +513,9 @@ html, body { scrollbar-width: thin; scrollbar-color: #F34336 #f7edef; }
 @media(max-width:620px){#csb-research-root .csb-compare-body{padding:13px;gap:13px}#csb-research-root .csb-compare-grid{grid-template-columns:1fr;gap:10px}#csb-research-root .csb-compare-team{padding:14px}#csb-research-root .csb-compare-rink{min-height:108px}#csb-research-root .csb-compare-actions{justify-content:stretch}#csb-research-root .csb-compare-download{width:100%}}
 @media(prefers-reduced-motion:reduce){#csb-research-root .csb-compare-fill{transition:none}}
 </style>
+<style>
+#csb-research-root #csb-menu-anchor{scroll-margin-top:88px;}
+</style>
 </head>
 <body style="margin:0;background:#fcfafb">
 <div id="csb-research-root">
@@ -699,26 +702,14 @@ function downloadPng(board){const rows=tableRows(board),W=2700,left=95,top=300,h
  ctx.fillStyle='#F34336';ctx.fillRect(left,height-95,W-2*left,3);ctx.textAlign='left';ctx.fillStyle='#706261';ctx.font='500 22px Arial';ctx.fillText('Model estimate, not official point attribution. NHL 2026–27 fixed snapshot.',left,height-51);ctx.textAlign='right';ctx.fillStyle='#d93a2f';ctx.font='800 22px Arial';ctx.fillText('Canada Sports Betting research',W-left,height-51);ctx.textAlign='left';c.toBlob(blob=>{if(blob)triggerBlob(blob,filename(board)+'.png');},'image/png');};
  if(brandLogoImg.complete&&brandLogoImg.naturalWidth)render();else{const onLoad=()=>render();brandLogoImg.addEventListener('load',onLoad,{once:true});if(brandLogoImg.complete)render();}}
 configs.forEach(initBoard);
-let scrollRAF=0,abortScroll=null;
-function findOwner(){let p=root.parentElement;while(p&&p!==document.documentElement){const st=getComputedStyle(p);if(/auto|scroll/.test(st.overflowY)&&p.scrollHeight>p.clientHeight+12)return p;p=p.parentElement;}return document.scrollingElement||document.documentElement;}
-function scrollToSection(id){const target=$('#'+id);if(!target)return;closeSelect();hideTip();
- if(remoteBridge){window.parent.postMessage({type:'csb-goalie-scroll',offset:target.getBoundingClientRect().top},'*');return;}
- if(hostFrame){try{
-  const pw=window.parent,pd=pw.document;
-  let owner=hostFrame.parentElement;
-  while(owner&&owner!==pd.documentElement){const st=pw.getComputedStyle(owner);if(/auto|scroll/.test(st.overflowY)&&owner.scrollHeight>owner.clientHeight+12)break;owner=owner.parentElement;}
-  const doc=!owner||owner===pd.documentElement||owner===pd.body;
-  const frameRect=hostFrame.getBoundingClientRect(),tr=target.getBoundingClientRect();
-  const scrollStart=doc?pw.scrollY:owner.scrollTop,ownerTop=doc?0:owner.getBoundingClientRect().top;
-  const clearance=id==='csb-menu-anchor'?10:18;
-  const destination=Math.max(0,scrollStart+frameRect.top+tr.top-ownerTop-clearance);
-  if(doc)pw.scrollTo({top:destination,behavior:reduced()?'instant':'smooth'});
-  else owner.scrollTo({top:destination,behavior:reduced()?'instant':'smooth'});
-  return;
- }catch(e){/* Standalone / cross-origin fallback */}}
- const owner=findOwner(),doc=owner===document.scrollingElement||owner===document.documentElement,nav=$('#csb-main-menu');const clearance=id==='csb-menu-anchor'?0:nav.getBoundingClientRect().height+12;const cr=target.getBoundingClientRect(),ownerRect=doc?{top:0}:owner.getBoundingClientRect();const start=doc?window.scrollY:owner.scrollTop;const destination=Math.max(0,start+cr.top-ownerRect.top-clearance);if(scrollRAF)cancelAnimationFrame(scrollRAF);if(abortScroll){abortScroll();abortScroll=null;}if(reduced()){doc?window.scrollTo(0,destination):owner.scrollTo({top:destination,behavior:'instant'});return;}
- const length=Math.abs(destination-start),dur=Math.min(900,Math.max(550,510+Math.sqrt(length)*8));const startTime=performance.now();const cancel=()=>{if(scrollRAF)cancelAnimationFrame(scrollRAF);scrollRAF=0;cleanup();};const cleanup=()=>{window.removeEventListener('wheel',cancel);window.removeEventListener('touchstart',cancel);window.removeEventListener('keydown',cancel);abortScroll=null;};abortScroll=cancel;window.addEventListener('wheel',cancel,{passive:true});window.addEventListener('touchstart',cancel,{passive:true});window.addEventListener('keydown',cancel);
- function frame(now){const t=Math.min(1,(now-startTime)/dur),q=.5-.5*Math.cos(t*Math.PI),position=start+(destination-start)*q;if(doc)window.scrollTo({top:position,behavior:'instant'});else owner.scrollTop=position;if(t<1)scrollRAF=requestAnimationFrame(frame);else{if(doc)window.scrollTo({top:destination,behavior:'instant'});else owner.scrollTop=destination;cleanup();scrollRAF=0;}}scrollRAF=requestAnimationFrame(frame);
+/* Native cross-origin-safe navigation, matching the Coolest Cities embed.
+   scrollIntoView lets the browser scroll ancestor viewports without reading
+   or writing the parent document. */
+function scrollToSection(id){
+ const target=$('#'+id);if(!target)return;
+ closeSelect();hideTip();
+ try{target.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start',inline:'nearest'});}
+ catch(_e){target.scrollIntoView(true);}
 }
 $$('[data-scroll]').forEach(b=>b.addEventListener('click',()=>scrollToSection(b.dataset.scroll)));
 const navButtons=$$('.csb-nav [data-scroll]');const sectionObserver=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){navButtons.forEach(b=>b.setAttribute('aria-current',b.dataset.scroll===e.target.id?'true':'false'));}});},{rootMargin:'-90px 0px -60% 0px',threshold:[0,.1]});['csb-lead','csb-compare','csb-best','csb-worst','csb-full','csb-method'].forEach(id=>sectionObserver.observe($('#'+id)));
