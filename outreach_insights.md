@@ -1,51 +1,51 @@
-# NHL Goalie Lifeline Index — through 2026-11-28
+# NHL Goalie Lifeline Index — through 2026-11-29
 
-Comparison cutoff: 2026-11-25. Changes are differences in cumulative modeled estimates, not actual weekly standings points.
+Comparison cutoff: 2026-11-28. Changes are differences in cumulative modeled estimates, not actual weekly standings points.
 
 ## Highest modeled impact
 
-- New York Islanders: +5.927 points
+- New York Islanders: +5.939 points
 
-- Minnesota Wild: +4.815 points
+- Minnesota Wild: +4.508 points
 
-- Dallas Stars: +4.314 points
+- Dallas Stars: +4.326 points
 
-- Carolina Hurricanes: +3.129 points
+- Carolina Hurricanes: +3.140 points
 
-- Nashville Predators: +3.112 points
+- Nashville Predators: +3.125 points
 
 ## Lowest modeled impact
 
-- Utah Mammoth: -5.377 points
+- Utah Mammoth: -5.364 points
 
-- Vancouver Canucks: -3.582 points
+- Vancouver Canucks: -3.593 points
 
-- Washington Capitals: -3.552 points
+- Washington Capitals: -3.540 points
 
-- Anaheim Ducks: -3.540 points
+- Anaheim Ducks: -3.526 points
 
-- New Jersey Devils: -3.154 points
+- New Jersey Devils: -3.141 points
 
 ## Largest increases
 
-- New York Islanders: +1.319 points; rank 3 → 1
+- Chicago Blackhawks: +0.061 points; rank 22 → 22
 
-- Detroit Red Wings: +0.954 points; rank 10 → 7
+- Winnipeg Jets: +0.015 points; rank 13 → 13
 
-- Toronto Maple Leafs: +0.892 points; rank 23 → 21
+- St. Louis Blues: +0.014 points; rank 8 → 8
 
-- Calgary Flames: +0.749 points; rank 22 → 17
+- Montréal Canadiens: +0.014 points; rank 9 → 9
 
-- Florida Panthers: +0.651 points; rank 14 → 11
+- Florida Panthers: +0.014 points; rank 11 → 11
 
 ## Largest decreases
 
-- Utah Mammoth: -1.433 points; rank 32 → 32
+- Minnesota Wild: -0.307 points; rank 2 → 2
 
-- Anaheim Ducks: -1.064 points; rank 28 → 29
+- Boston Bruins: -0.180 points; rank 6 → 6
 
-- Buffalo Sabres: -0.995 points; rank 20 → 24
+- Vancouver Canucks: -0.011 points; rank 31 → 31
 
-- Montréal Canadiens: -0.870 points; rank 7 → 9
+- Carolina Hurricanes: +0.011 points; rank 4 → 4
 
-- Tampa Bay Lightning: -0.865 points; rank 19 → 23
+- Columbus Blue Jackets: +0.011 points; rank 15 → 15
