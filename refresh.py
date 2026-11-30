@@ -230,7 +230,13 @@ def render(snapshots):
         panel.append(a)
     stats=[32,sum(r['impact']>0 for r in rows),sum(r['impact']<0 for r in rows),rows[0]['impact']-rows[-1]['impact']]
     for i,(el,v) in enumerate(zip(soup.select('.csb-statband .csb-counter'),stats)):
-        el['data-n']=str(v);el.string=str(v) if i<3 else f'{v:.3f}'
+        el['data-n']=str(v)
+        if i==3:
+            el['data-dec']='2'  # Also applies to JavaScript animation and snapshot switching.
+            el.string=f'{v:.2f}'
+            el.parent.select_one('span').string='Goaltending impact gap (best vs. worst)'
+        else:
+            el.string=str(v)
     b=rows[0]; vals={'#csb-ex-rank':f"#{b['rank']}",'#csb-ex-impact':f"{b['impact']:+.2f}",'#csb-ex-actual':str(b['actual']),'#csb-ex-average':f"{b['average']:.2f}",'#csb-ex-games':f"{b['games']} games played"}
     vals['#csb-team-name']=b['team']
     team_codes=json.loads(re.search(r'const TEAM_CODES=(\{.*?\});',h).group(1))
