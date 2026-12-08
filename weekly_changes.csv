@@ -1,33 +1,33 @@
 ﻿team,previous_rank,rank,rank_change,impact_change,impact
-New York Islanders,1,1,0,-1.024,4.915
-Dallas Stars,3,2,1,-0.063,4.263
-Minnesota Wild,2,3,-1,-0.478,4.03
-Carolina Hurricanes,4,4,0,0.839,3.979
-Nashville Predators,5,5,0,-0.328,2.797
-Boston Bruins,6,6,0,0.012,2.55
-Montréal Canadiens,9,7,2,0.634,2.0
-Detroit Red Wings,7,8,-1,-0.29,1.75
-New York Rangers,10,9,1,-0.108,1.222
-St. Louis Blues,8,10,-2,-0.338,1.085
-Columbus Blue Jackets,15,11,4,0.407,1.019
-Florida Panthers,11,12,-1,-0.14,1.002
-Ottawa Senators,14,13,1,-0.158,0.794
-San Jose Sharks,12,14,-2,-0.253,0.788
-Calgary Flames,17,15,2,0.544,0.376
-Winnipeg Jets,13,16,-3,-0.737,0.274
-Edmonton Oilers,16,17,-1,0.196,0.229
-Vegas Golden Knights,19,18,1,0.282,0.085
-Seattle Kraken,20,19,1,0.136,-0.132
-Toronto Maple Leafs,21,20,1,0.031,-0.268
-Colorado Avalanche,18,21,-3,-0.427,-0.606
-Chicago Blackhawks,22,22,0,0.174,-0.708
-Tampa Bay Lightning,23,23,0,0.269,-1.129
-Buffalo Sabres,24,24,0,0.444,-1.228
-Philadelphia Flyers,25,25,0,-0.199,-2.027
-Los Angeles Kings,27,26,1,-0.368,-2.58
-Pittsburgh Penguins,26,27,-1,-0.594,-2.693
-New Jersey Devils,28,28,0,0.402,-2.739
-Washington Capitals,30,29,1,0.394,-3.146
-Vancouver Canucks,31,30,1,0.304,-3.289
-Anaheim Ducks,29,31,-2,-0.56,-4.086
-Utah Mammoth,32,32,0,0.543,-4.821
+New York Islanders,1,1,0,0.796,5.711
+Minnesota Wild,3,2,1,0.108,4.138
+Carolina Hurricanes,4,3,1,-0.033,3.946
+Dallas Stars,2,4,-2,-0.925,3.338
+Boston Bruins,6,5,1,0.148,2.698
+Nashville Predators,5,6,-1,-0.166,2.631
+Columbus Blue Jackets,11,7,4,1.567,2.586
+Montréal Canadiens,7,8,-1,0.379,2.379
+St. Louis Blues,10,9,1,1.198,2.283
+Florida Panthers,12,10,2,1.195,2.197
+Ottawa Senators,13,11,2,1.112,1.906
+New York Rangers,9,12,-3,0.248,1.47
+Edmonton Oilers,17,13,4,0.699,0.928
+Detroit Red Wings,8,14,-6,-0.985,0.765
+Vegas Golden Knights,18,15,3,0.513,0.598
+Winnipeg Jets,16,16,0,0.122,0.396
+Colorado Avalanche,21,17,4,0.563,-0.043
+Toronto Maple Leafs,20,18,2,0.12,-0.148
+Buffalo Sabres,24,19,5,0.69,-0.538
+San Jose Sharks,14,20,-6,-1.333,-0.545
+Chicago Blackhawks,22,21,1,-0.031,-0.739
+Seattle Kraken,19,22,-3,-0.725,-0.857
+Calgary Flames,15,23,-8,-1.449,-1.073
+Tampa Bay Lightning,23,24,-1,-0.187,-1.316
+Philadelphia Flyers,25,25,0,0.013,-2.014
+Los Angeles Kings,26,26,0,0.121,-2.459
+New Jersey Devils,28,27,1,0.181,-2.558
+Pittsburgh Penguins,27,28,-1,-0.341,-3.034
+Washington Capitals,29,29,0,0.033,-3.113
+Vancouver Canucks,30,30,0,-0.914,-4.203
+Anaheim Ducks,31,31,0,-0.291,-4.377
+Utah Mammoth,32,32,0,-0.65,-5.471
