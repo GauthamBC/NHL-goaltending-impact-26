@@ -1,51 +1,51 @@
-# NHL Goalie Lifeline Index — through 2026-12-06
+# NHL Goalie Lifeline Index — through 2026-12-09
 
-Comparison cutoff: 2026-12-02. Changes are differences in cumulative modeled estimates, not actual weekly standings points.
+Comparison cutoff: 2026-12-06. Changes are differences in cumulative modeled estimates, not actual weekly standings points.
 
 ## Highest modeled impact
 
-- New York Islanders: +5.711 points
+- New York Islanders: +6.697 points
 
-- Minnesota Wild: +4.138 points
+- Dallas Stars: +4.409 points
 
-- Carolina Hurricanes: +3.946 points
+- Carolina Hurricanes: +4.408 points
 
-- Dallas Stars: +3.338 points
+- Minnesota Wild: +3.837 points
 
-- Boston Bruins: +2.698 points
+- Columbus Blue Jackets: +3.082 points
 
 ## Lowest modeled impact
 
-- Utah Mammoth: -5.471 points
+- Utah Mammoth: -5.342 points
 
-- Anaheim Ducks: -4.377 points
+- Anaheim Ducks: -5.020 points
 
-- Vancouver Canucks: -4.203 points
+- Vancouver Canucks: -4.197 points
 
-- Washington Capitals: -3.113 points
+- Washington Capitals: -3.079 points
 
-- Pittsburgh Penguins: -3.034 points
+- Pittsburgh Penguins: -2.974 points
 
 ## Largest increases
 
-- Columbus Blue Jackets: +1.567 points; rank 11 → 7
+- Dallas Stars: +1.071 points; rank 4 → 2
 
-- St. Louis Blues: +1.198 points; rank 10 → 9
+- Vegas Golden Knights: +0.996 points; rank 15 → 12
 
-- Florida Panthers: +1.195 points; rank 12 → 10
+- New York Islanders: +0.986 points; rank 1 → 1
 
-- Ottawa Senators: +1.112 points; rank 13 → 11
+- Winnipeg Jets: +0.898 points; rank 16 → 14
 
-- New York Islanders: +0.796 points; rank 1 → 1
+- New Jersey Devils: +0.766 points; rank 27 → 25
 
 ## Largest decreases
 
-- Calgary Flames: -1.449 points; rank 15 → 23
+- Detroit Red Wings: -1.284 points; rank 14 → 19
 
-- San Jose Sharks: -1.333 points; rank 14 → 20
+- New York Rangers: -1.150 points; rank 12 → 15
 
-- Detroit Red Wings: -0.985 points; rank 8 → 14
+- San Jose Sharks: -1.043 points; rank 20 → 24
 
-- Dallas Stars: -0.925 points; rank 2 → 4
+- Nashville Predators: -0.665 points; rank 6 → 11
 
-- Vancouver Canucks: -0.914 points; rank 30 → 30
+- Boston Bruins: -0.654 points; rank 5 → 10
