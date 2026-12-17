@@ -1,51 +1,51 @@
-# NHL Goalie Lifeline Index — through 2026-12-13
+# NHL Goalie Lifeline Index — through 2026-12-16
 
-Comparison cutoff: 2026-12-09. Changes are differences in cumulative modeled estimates, not actual weekly standings points.
+Comparison cutoff: 2026-12-13. Changes are differences in cumulative modeled estimates, not actual weekly standings points.
 
 ## Highest modeled impact
 
-- New York Islanders: +6.659 points
+- New York Islanders: +7.372 points
 
-- Carolina Hurricanes: +5.014 points
+- Carolina Hurricanes: +4.865 points
 
-- Dallas Stars: +3.980 points
+- Dallas Stars: +3.824 points
 
-- Florida Panthers: +3.311 points
+- Florida Panthers: +2.829 points
 
-- Edmonton Oilers: +3.000 points
+- Minnesota Wild: +2.771 points
 
 ## Lowest modeled impact
 
-- Anaheim Ducks: -5.298 points
+- Anaheim Ducks: -5.625 points
 
-- Vancouver Canucks: -4.608 points
+- Vancouver Canucks: -4.923 points
 
-- Utah Mammoth: -4.361 points
+- Utah Mammoth: -4.484 points
 
-- Washington Capitals: -2.979 points
+- Los Angeles Kings: -2.864 points
 
-- Los Angeles Kings: -2.794 points
+- Chicago Blackhawks: -2.527 points
 
 ## Largest increases
 
-- Edmonton Oilers: +1.588 points; rank 13 → 5
+- Detroit Red Wings: +1.043 points; rank 21 → 19
 
-- Florida Panthers: +1.029 points; rank 8 → 4
+- New York Islanders: +0.713 points; rank 1 → 1
 
-- Utah Mammoth: +0.981 points; rank 32 → 30
+- Winnipeg Jets: +0.653 points; rank 12 → 9
 
-- Pittsburgh Penguins: +0.770 points; rank 28 → 26
+- St. Louis Blues: +0.642 points; rank 15 → 11
 
-- Philadelphia Flyers: +0.760 points; rank 27 → 22
+- Washington Capitals: +0.616 points; rank 29 → 27
 
 ## Largest decreases
 
-- St. Louis Blues: -2.442 points; rank 6 → 15
+- Nashville Predators: -1.851 points; rank 9 → 14
 
-- Chicago Blackhawks: -1.226 points; rank 22 → 27
+- Columbus Blue Jackets: -1.637 points; rank 8 → 12
 
-- Minnesota Wild: -1.040 points; rank 4 → 6
+- Tampa Bay Lightning: -0.889 points; rank 17 → 22
 
-- Detroit Red Wings: -1.015 points; rank 19 → 21
+- Florida Panthers: -0.482 points; rank 4 → 4
 
-- Seattle Kraken: -0.812 points; rank 21 → 25
+- Ottawa Senators: -0.347 points; rank 7 → 10
