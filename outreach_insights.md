@@ -1,51 +1,51 @@
-# NHL Goalie Lifeline Index — through 2026-12-16
+# NHL Goalie Lifeline Index — through 2026-12-20
 
-Comparison cutoff: 2026-12-13. Changes are differences in cumulative modeled estimates, not actual weekly standings points.
+Comparison cutoff: 2026-12-16. Changes are differences in cumulative modeled estimates, not actual weekly standings points.
 
 ## Highest modeled impact
 
-- New York Islanders: +7.372 points
+- New York Islanders: +7.815 points
 
-- Carolina Hurricanes: +4.865 points
+- Carolina Hurricanes: +5.668 points
 
-- Dallas Stars: +3.824 points
+- Edmonton Oilers: +4.006 points
 
-- Florida Panthers: +2.829 points
+- Florida Panthers: +3.507 points
 
-- Minnesota Wild: +2.771 points
+- Dallas Stars: +2.867 points
 
 ## Lowest modeled impact
 
-- Anaheim Ducks: -5.625 points
+- Anaheim Ducks: -5.975 points
 
-- Vancouver Canucks: -4.923 points
+- Vancouver Canucks: -4.877 points
 
-- Utah Mammoth: -4.484 points
+- Utah Mammoth: -4.068 points
 
-- Los Angeles Kings: -2.864 points
+- Los Angeles Kings: -2.985 points
 
-- Chicago Blackhawks: -2.527 points
+- Washington Capitals: -2.911 points
 
 ## Largest increases
 
-- Detroit Red Wings: +1.043 points; rank 21 → 19
+- Edmonton Oilers: +1.342 points; rank 7 → 3
 
-- New York Islanders: +0.713 points; rank 1 → 1
+- New Jersey Devils: +1.079 points; rank 24 → 20
 
-- Winnipeg Jets: +0.653 points; rank 12 → 9
+- Carolina Hurricanes: +0.803 points; rank 2 → 2
 
-- St. Louis Blues: +0.642 points; rank 15 → 11
+- Florida Panthers: +0.678 points; rank 4 → 4
 
-- Washington Capitals: +0.616 points; rank 29 → 27
+- Tampa Bay Lightning: +0.546 points; rank 22 → 21
 
 ## Largest decreases
 
-- Nashville Predators: -1.851 points; rank 9 → 14
+- Minnesota Wild: -1.029 points; rank 5 → 10
 
-- Columbus Blue Jackets: -1.637 points; rank 8 → 12
+- Dallas Stars: -0.957 points; rank 3 → 5
 
-- Tampa Bay Lightning: -0.889 points; rank 17 → 22
+- Boston Bruins: -0.825 points; rank 8 → 9
 
-- Florida Panthers: -0.482 points; rank 4 → 4
+- Colorado Avalanche: -0.817 points; rank 16 → 19
 
-- Ottawa Senators: -0.347 points; rank 7 → 10
+- Seattle Kraken: -0.809 points; rank 25 → 26
