@@ -1,51 +1,51 @@
-# NHL Goalie Lifeline Index — through 2026-12-22
+# NHL Goalie Lifeline Index — through 2026-12-27
 
-Comparison cutoff: 2026-12-20. Changes are differences in cumulative modeled estimates, not actual weekly standings points.
+Comparison cutoff: 2026-12-22. Changes are differences in cumulative modeled estimates, not actual weekly standings points.
 
 ## Highest modeled impact
 
-- New York Islanders: +8.020 points
+- New York Islanders: +8.054 points
 
-- Carolina Hurricanes: +5.794 points
+- Carolina Hurricanes: +5.504 points
 
-- Edmonton Oilers: +4.001 points
+- Edmonton Oilers: +3.700 points
 
-- Winnipeg Jets: +3.393 points
+- Winnipeg Jets: +3.447 points
 
-- Dallas Stars: +3.096 points
+- Montréal Canadiens: +3.249 points
 
 ## Lowest modeled impact
 
-- Anaheim Ducks: -5.522 points
+- Anaheim Ducks: -5.407 points
 
-- Vancouver Canucks: -4.680 points
+- Utah Mammoth: -4.737 points
 
-- Utah Mammoth: -4.672 points
+- Vancouver Canucks: -4.675 points
 
-- Seattle Kraken: -3.327 points
+- Pittsburgh Penguins: -3.530 points
 
-- Chicago Blackhawks: -2.798 points
+- Seattle Kraken: -3.416 points
 
 ## Largest increases
 
-- Nashville Predators: +1.069 points; rank 12 → 9
+- Montréal Canadiens: +1.180 points; rank 10 → 5
 
-- Vegas Golden Knights: +0.930 points; rank 15 → 11
+- Boston Bruins: +0.999 points; rank 12 → 10
 
-- Washington Capitals: +0.815 points; rank 28 → 25
+- Los Angeles Kings: +0.779 points; rank 27 → 24
 
-- Tampa Bay Lightning: +0.768 points; rank 21 → 16
+- Tampa Bay Lightning: +0.512 points; rank 16 → 15
 
-- St. Louis Blues: +0.710 points; rank 11 → 8
+- Detroit Red Wings: +0.508 points; rank 18 → 16
 
 ## Largest decreases
 
-- Minnesota Wild: -2.377 points; rank 10 → 20
+- New Jersey Devils: -1.612 points; rank 22 → 26
 
-- Boston Bruins: -1.048 points; rank 9 → 12
+- Pittsburgh Penguins: -1.246 points; rank 26 → 29
 
-- Seattle Kraken: -0.773 points; rank 26 → 29
+- Columbus Blue Jackets: -0.831 points; rank 14 → 18
 
-- Utah Mammoth: -0.604 points; rank 30 → 30
+- Colorado Avalanche: -0.695 points; rank 19 → 22
 
-- Florida Panthers: -0.602 points; rank 4 → 6
+- St. Louis Blues: -0.551 points; rank 8 → 11
